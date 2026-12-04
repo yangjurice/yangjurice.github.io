@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>식사 주문 | 양주고을한식뷔페</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@800;900&amp;family=Noto+Sans+KR:wght@400;500;700;900&amp;display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#EDEAE4;color:#1C2420;font:16px/1.5 'Noto Sans KR',sans-serif;word-break:keep-all}
+.wrap{max-width:480px;margin:0 auto;background:#fff;min-height:100vh}
+.top{background:#3A2E24;color:#F2ECE4;padding:20px 20px 18px}
+.top h1{margin:0;font:900 24px/1.2 'Noto Serif KR',serif;color:#fff}
+.when{margin-top:8px;font-size:15px}.when b{color:#E8B04A}
+.left{display:inline-block;margin-top:10px;background:#E8B04A;color:#2E241C;font-weight:900;border-radius:999px;padding:4px 12px;font-size:14px}
+.left.late{background:#C2491B;color:#fff}
+.sum{display:flex;gap:8px;flex-wrap:wrap;padding:14px 20px;background:#F6F2EC;border-bottom:1px solid #E2DBD0;font-size:14px}
+.sum span{background:#fff;border:1px solid #E2DBD0;border-radius:8px;padding:4px 10px}.sum strong{font-size:16px}
+.list{padding:12px 14px 24px;display:flex;flex-direction:column;gap:10px}
+.c{border:2px solid #E2DBD0;border-radius:12px;overflow:hidden}
+.c.miss{border-color:#C2491B}.c.mine{box-shadow:0 0 0 3px #E8B04A55}
+.row{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;background:none;border:0;font:inherit;text-align:left;cursor:pointer;color:inherit;min-height:60px}
+.nm{flex:1}.nm b{font-size:17px;display:block}.nm small{color:#6B645C;font-size:13px}
+.chip{flex:none;border-radius:999px;padding:4px 10px;font-size:14px;font-weight:700;white-space:nowrap}
+.chip.o{background:#1F4D3A;color:#fff}.chip.n{background:#E2DBD0;color:#4F4A44}.chip.m{background:#FBE3DA;color:#B3261E}
+.ed{padding:4px 14px 16px;border-top:1px dashed #E2DBD0;display:flex;flex-direction:column;gap:12px}
+.st{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.st label{font-weight:700}
+.sp{display:flex;align-items:center;gap:6px}
+.sp button{width:44px;height:44px;border-radius:10px;border:1px solid #CFC8BC;background:#F6F2EC;font-size:22px;font-weight:700;cursor:pointer;color:#3A2E24}
+.sp input{width:64px;height:44px;text-align:center;font:700 18px 'Noto Sans KR',sans-serif;border:1px solid #CFC8BC;border-radius:10px}
+.ed textarea{font:inherit;font-size:16px;border:1px solid #CFC8BC;border-radius:10px;padding:8px 10px;width:100%;resize:vertical}
+.btns{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.go,.no{min-height:52px;border-radius:10px;font:700 17px 'Noto Sans KR',sans-serif;cursor:pointer;border:0}
+.go{background:#3A2E24;color:#fff}.no{background:#fff;border:2px solid #CFC8BC;color:#4F4A44}
+.same{align-self:flex-start;background:none;border:0;color:#1F4D3A;text-decoration:underline;font:inherit;font-size:15px;padding:4px 0;cursor:pointer}
+.msg{font-size:14px;font-weight:700;min-height:1em}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1F4D3A;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;max-width:90vw;display:none;z-index:9}
+.toast.err{background:#B3261E}
+.foot{padding:4px 20px 30px;font-size:14px;color:#6B645C;line-height:1.7}
+.foot a{color:#1F4D3A;font-weight:700}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #E8B04A;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<h1 id="ttl">식사 주문</h1>
+<div class="when" id="when">불러오는 중…</div>
+<div class="left" id="left" hidden></div>
+</header>
+<div class="sum" id="sum" hidden></div>
+<main class="list" id="list"></main>
+<div class="foot">
+· 센터를 눌러 수량을 넣고 <b>주문 저장</b>, 주문이 없으면 <b>오늘은 없음</b>을 눌러 주세요.<br>
+· 마감 전까지 몇 번이든 고칠 수 있습니다. 저장되면 초록색으로 바뀝니다.<br>
+· 마감 후 변경·급한 일: <a href="tel:01081159671">010-8115-9671</a>
+</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const URL_='https://gedciexihkuslkfizxem.supabase.co',KEY='sb_publishable_U8N5wL8xredROMn_XyS78w_e72PPFO1';
+const token=new URLSearchParams(location.search).get('k')||'';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAYS='일월화수목금토';
+let data=null,open=null,mine=null,timer=null;
+try{mine=localStorage.getItem('yj_center_'+token)}catch(e){}
+const rpc=(fn,body)=>fetch(URL_+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+const fmtDate=d=>{const [y,m,dd]=d.split('-').map(Number);const w=new Date(Date.UTC(y,m-1,dd)).getUTCDay();return m+'월 '+dd+'일('+DAYS[w]+')'};
+const hm=t=>new Date(t).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'});
+const kstToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date());
+function toast(t,err){const el=$('toast');el.textContent=t;el.className='toast'+(err?' err':'');el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',3500)}
+function chip(e){
+  if(!e)return '<span class="chip m">미주문</span>';
+  if(e.status==='none')return '<span class="chip n">없음</span>';
+  const p=[];if(e.dosirak)p.push('도시락 '+e.dosirak);if(e.ilban)p.push('일반 '+e.ilban);if(e.rice_extra)p.push('밥+'+e.rice_extra);
+  return '<span class="chip o">'+esc(p.join(' · '))+'</span>';
+}
+function tick(){
+  if(!data)return;
+  const dl=new Date(data.target_date+'T09:50:00+09:00').getTime(),now=Date.now(),min=Math.ceil((dl-now)/60000);
+  const L=$('left');L.hidden=false;
+  if(min<=0){L.textContent='마감되었습니다 · 새로고침 해 주세요';L.className='left late'}
+  else if(min<=60){L.textContent='마감까지 '+min+'분';L.className='left'+(min<=10?' late':'')}
+  else{const h=Math.floor(min/60);L.textContent='마감까지 '+(h>=24?Math.floor(h/24)+'일 ':'')+(h%24)+'시간 '+(min%60)+'분';L.className='left'}
+  if(min<=0&&!render._late){render._late=1;setTimeout(load,1500)}
+}
+function render(){
+  const d=data;
+  $('ttl').textContent=d.client+' 식사 주문';
+  const isToday=d.target_date===kstToday();
+  $('when').innerHTML='<b>'+esc(fmtDate(d.target_date))+'</b> 점심'+(isToday?' (오늘)':'')+' · 마감 <b>오전 9:50</b>'+(isToday?'':'<br><small>오늘 주문은 마감되었습니다. 다음 주문을 받고 있어요.</small>');
+  let ans=0,dos=0,il=0,rice=0;
+  d.centers.forEach(c=>{if(c.entry){ans++;dos+=c.entry.dosirak;il+=c.entry.ilban;rice+=c.entry.rice_extra}});
+  $('sum').hidden=false;
+  $('sum').innerHTML='<span>응답 <strong>'+ans+'/'+d.centers.length+'</strong>곳</span><span>도시락 <strong>'+dos+'</strong></span><span>일반식 <strong>'+il+'</strong></span>'+(rice?'<span>밥 추가 <strong>'+rice+'</strong></span>':'');
+  const list=[...d.centers].sort((a,b)=>(String(b.id)===mine)-(String(a.id)===mine));
+  $('list').innerHTML=list.map(c=>{
+    const e=c.entry,isOpen=open===c.id;
+    const sub=e?(e.status==='none'?'주문 없음':'접수 완료')+' '+hm(e.updated_at)+(e.by_store?' (매장 입력)':''):'아직 주문이 없습니다';
+    return '<section class="c'+(e?'':' miss')+(String(c.id)===mine?' mine':'')+'" data-id="'+c.id+'">'+
+      '<button class="row" data-act="tog" aria-expanded="'+isOpen+'"><span class="nm"><b>'+esc(c.name)+'</b><small>'+esc(c.contact?c.contact+' 님 · ':'')+esc(sub)+'</small></span>'+chip(e)+'</button>'+
+      (isOpen?editor(c):'')+'</section>';
+  }).join('');
+}
+function editor(c){
+  const e=c.entry&&c.entry.status==='order'?c.entry:{dosirak:0,ilban:0,rice_extra:0,memo:c.entry?c.entry.memo:''};
+  const sp=(k,lab,v)=>'<div class="st"><label for="'+k+c.id+'">'+lab+'</label><div class="sp"><button data-act="dec" data-k="'+k+'" aria-label="'+lab+' 빼기">−</button><input id="'+k+c.id+'" data-k="'+k+'" type="number" inputmode="numeric" min="0" max="300" value="'+Number(v||0)+'"><button data-act="inc" data-k="'+k+'" aria-label="'+lab+' 더하기">+</button></div></div>';
+  const last=c.last?'<button class="same" data-act="same">지난번과 같이 (도시락 '+Number(c.last.dosirak)+' · 일반 '+Number(c.last.ilban)+(c.last.rice_extra?' · 밥+'+Number(c.last.rice_extra):'')+')</button>':'';
+  return '<div class="ed">'+last+sp('dosirak','개인 도시락',e.dosirak)+sp('ilban','일반식사',e.ilban)+sp('rice_extra','밥 추가 (공기)',e.rice_extra)+
+    '<textarea data-k="memo" rows="2" maxlength="200" placeholder="요청사항 (선택)">'+esc(e.memo||'')+'</textarea>'+
+    '<div class="msg" role="alert"></div><div class="btns"><button class="go" data-act="save">주문 저장</button><button class="no" data-act="none">오늘은 없음</button></div></div>';
+}
+async function load(){
+  if(!token){$('when').textContent='주문 링크가 올바르지 않습니다. 매장에 문의해 주세요 (010-8115-9671).';return}
+  try{
+    const d=await rpc('order_client_view',{p_token:token});
+    if(d.error){$('when').textContent='주문 링크가 올바르지 않습니다. 매장에 문의해 주세요 (010-8115-9671).';return}
+    data=d;render._late=0;render();tick();
+  }catch(e){$('when').textContent='연결이 원활하지 않습니다. 잠시 후 새로고침 해 주세요.'}
+}
+async function save(sec,status){
+  const id=Number(sec.dataset.id),v=k=>{const el=sec.querySelector('[data-k="'+k+'"]');return el?el.value:''};
+  const n=k=>Math.max(0,Math.min(300,parseInt(v(k),10)||0));
+  const msg=sec.querySelector('.msg');
+  if(status==='order'&&n('dosirak')+n('ilban')===0){msg.style.color='#B3261E';msg.textContent='수량을 1개 이상 넣거나 "오늘은 없음"을 눌러 주세요.';return}
+  sec.querySelectorAll('.go,.no').forEach(b=>b.disabled=true);
+  try{
+    const r=await rpc('order_submit',{p_token:token,p_center_id:id,p_date:data.target_date,p_status:status,p_dosirak:n('dosirak'),p_ilban:n('ilban'),p_rice:n('rice_extra'),p_memo:v('memo')});
+    if(r.ok){
+      mine=String(id);try{localStorage.setItem('yj_center_'+token,mine)}catch(e){}
+      const c=data.centers.find(x=>x.id===id);toast(c.name+' '+(status==='none'?'"없음"':'주문')+' 접수 완료 ('+hm(r.at)+')');open=null;await load();return;
+    }
+    msg.style.color='#B3261E';
+    msg.textContent=r.error==='deadline'?'마감(오전 9:50)이 지나 저장되지 않았습니다. 변경은 010-8115-9671로 전화 주세요.':'저장되지 않았습니다. 다시 눌러 주세요.';
+    if(r.error==='deadline')load();
+  }catch(e){msg.style.color='#B3261E';msg.textContent='연결이 끊겨 저장되지 않았습니다. 다시 눌러 주세요.'}
+  sec.querySelectorAll('.go,.no').forEach(b=>b.disabled=false);
+}
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;
+  const sec=b.closest('.c'),id=Number(sec.dataset.id),act=b.dataset.act;
+  if(act==='tog'){open=open===id?null:id;render();return}
+  if(act==='inc'||act==='dec'){const inp=sec.querySelector('input[data-k="'+b.dataset.k+'"]');inp.value=Math.max(0,Math.min(300,(parseInt(inp.value,10)||0)+(act==='inc'?1:-1)));return}
+  if(act==='same'){const c=data.centers.find(x=>x.id===id);['dosirak','ilban','rice_extra'].forEach(k=>sec.querySelector('input[data-k="'+k+'"]').value=Number(c.last[k]||0));return}
+  if(act==='save')save(sec,'order');
+  if(act==='none')save(sec,'none');
+});
+load();
+setInterval(tick,20000);
+setInterval(()=>{if(open===null&&!document.hidden)load()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&open===null)load()});
+}
+</script>
+</body>
+</html>

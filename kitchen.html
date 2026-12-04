@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주문 현황 | 양주고을 주방</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@800;900&amp;family=Noto+Sans+KR:wght@400;500;700;900&amp;display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#EDEAE4;color:#1C2420;font:16px/1.5 'Noto Sans KR',sans-serif;word-break:keep-all}
+.wrap{max-width:720px;margin:0 auto;background:#fff;min-height:100vh}
+.top{background:#3A2E24;color:#F2ECE4;padding:16px 18px}
+.top h1{margin:0;font:900 22px/1.2 'Noto Serif KR',serif;color:#fff}
+.nav{display:flex;align-items:center;gap:8px;margin-top:12px}
+.nav button{min-width:44px;height:44px;border-radius:10px;border:1px solid #6B5A48;background:#4A3C30;color:#fff;font:700 16px 'Noto Sans KR',sans-serif;cursor:pointer;padding:0 12px}
+.nav .d{flex:1;text-align:center;font-size:19px;font-weight:900;color:#E8B04A}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:14px 18px;background:#F6F2EC;border-bottom:1px solid #E2DBD0}
+.tot div{background:#fff;border:1px solid #E2DBD0;border-radius:10px;padding:8px;text-align:center;font-size:13px;color:#4F4A44}
+.tot b{display:block;font-size:30px;line-height:1.1;color:#1C2420}
+.alert{margin:12px 18px 0;padding:12px 14px;border-radius:12px;background:#C2491B;color:#fff;font-weight:700;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.alert span{flex:1}.alert button{background:#fff;color:#C2491B;border:0;border-radius:8px;min-height:40px;padding:0 12px;font:700 15px 'Noto Sans KR',sans-serif;cursor:pointer}
+.cl{padding:14px 18px 4px}
+.cl h2{margin:0 0 4px;font:900 20px 'Noto Serif KR',serif;color:#3A2E24}
+.cl .meta{font-size:14px;color:#4F4A44;margin-bottom:8px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.acts button{min-height:40px;border-radius:8px;border:1px solid #CFC8BC;background:#F6F2EC;font:700 14px 'Noto Sans KR',sans-serif;padding:0 12px;cursor:pointer;color:#3A2E24}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 12px;border:2px solid #E2DBD0;border-radius:12px;margin-bottom:8px;align-items:center}
+.r.miss{border-color:#C2491B;background:#FFF6F2}.r.done{opacity:.55}
+.r .nm b{font-size:17px}.r .nm small{display:block;font-size:13px;color:#6B645C}
+.r .memo{grid-column:1/-1;font-size:14px;background:#FFF8E6;border-radius:8px;padding:4px 8px}
+.r .bt{grid-column:1/-1;display:flex;gap:6px}
+.r .bt button{flex:1;min-height:44px;border-radius:8px;border:1px solid #CFC8BC;background:#fff;font:700 15px 'Noto Sans KR',sans-serif;cursor:pointer;color:#3A2E24}
+.r .bt button.on{background:#1F4D3A;color:#fff;border-color:#1F4D3A}
+.chip{border-radius:999px;padding:4px 10px;font-size:15px;font-weight:900;white-space:nowrap}
+.chip.o{background:#1F4D3A;color:#fff}.chip.n{background:#E2DBD0;color:#4F4A44}.chip.m{background:#C2491B;color:#fff}
+.ed{grid-column:1/-1;display:flex;flex-direction:column;gap:10px;border-top:1px dashed #E2DBD0;padding-top:10px}
+.st{display:flex;align-items:center;justify-content:space-between;gap:8px}.st label{font-weight:700}
+.sp{display:flex;gap:6px}.sp button{width:44px;height:44px;border-radius:10px;border:1px solid #CFC8BC;background:#F6F2EC;font-size:22px;cursor:pointer}
+.sp input{width:64px;height:44px;text-align:center;font:700 18px 'Noto Sans KR',sans-serif;border:1px solid #CFC8BC;border-radius:10px}
+.ed textarea{font:inherit;font-size:16px;border:1px solid #CFC8BC;border-radius:10px;padding:8px;width:100%}
+.eb{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px}.eb button{min-height:48px;border-radius:10px;border:1px solid #CFC8BC;background:#fff;font:700 15px 'Noto Sans KR',sans-serif;cursor:pointer}
+.eb .go{background:#3A2E24;color:#fff;border:0}
+.login{padding:40px 24px;display:flex;flex-direction:column;gap:12px;max-width:400px;margin:0 auto}
+.login input{min-height:52px;font-size:18px;border:1px solid #CFC8BC;border-radius:10px;padding:0 14px}
+.login button{min-height:52px;background:#3A2E24;color:#fff;border:0;border-radius:10px;font:700 17px 'Noto Sans KR',sans-serif;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1F4D3A;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;display:none;z-index:9;max-width:90vw}
+.copybox{margin:0 18px 12px;display:none}.copybox textarea{width:100%;min-height:160px;font:15px/1.5 'Noto Sans KR',sans-serif;border:2px solid #E8B04A;border-radius:10px;padding:8px}
+.small{font-size:13px;color:#6B645C;padding:4px 18px 30px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #E8B04A;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><h1>주방 주문 현황</h1>
+<div class="nav" id="nav" hidden><button id="prev" aria-label="이전 날">◀</button><div class="d" id="dt"></div><button id="next" aria-label="다음 날">▶</button><button id="today">오늘</button></div>
+</header>
+<div id="login" class="login" hidden>
+<label for="pin" style="font-weight:700">주방 비밀번호</label>
+<input id="pin" autocomplete="current-password" type="password">
+<button id="go">들어가기</button>
+<div id="lmsg" style="color:#B3261E;font-weight:700"></div>
+</div>
+<div id="app" hidden>
+<div class="tot" id="tot"></div>
+<div id="alert"></div>
+<div class="copybox" id="copybox"><div style="font-size:14px;font-weight:700;margin:8px 0 4px">자동 복사가 안 됐습니다. 아래 글을 길게 눌러 복사하세요.</div><textarea id="copyta" readonly></textarea></div>
+<div id="clients"></div>
+<div class="small">30초마다 자동으로 새로고침됩니다. 빨간색 = 아직 응답 없음, 회색 = 주문 없음.</div>
+</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const URL_='https://gedciexihkuslkfizxem.supabase.co',KEY='sb_publishable_U8N5wL8xredROMn_XyS78w_e72PPFO1',SITE='https://yangjurice.github.io/order.html?k=';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAYS='일월화수목금토';
+let pin='',date='',data=null,edit=null;
+try{pin=localStorage.getItem('yj_kitchen_pin')||''}catch(e){}
+const rpc=(fn,b)=>fetch(URL_+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+const kstToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date());
+const addDay=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const dow=d=>new Date(d+'T00:00:00Z').getUTCDay();
+const fmt=d=>{const [,m,dd]=d.split('-').map(Number);return m+'월 '+dd+'일('+DAYS[dow(d)]+')'};
+const hm=t=>new Date(t).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'});
+function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',3000)}
+function defDate(){let d=kstToday();while(dow(d)===0||dow(d)===6)d=addDay(d,1);return d}
+const qty=e=>{const p=[];if(e.dosirak)p.push('도시락 '+e.dosirak);if(e.ilban)p.push('일반 '+e.ilban);if(e.rice_extra)p.push('밥+'+e.rice_extra);return p.join(' · ')};
+function chip(e){if(!e)return '<span class="chip m">미응답</span>';if(e.status==='none')return '<span class="chip n">없음</span>';return '<span class="chip o">'+esc(qty(e))+'</span>'}
+function minsToDeadline(){return (new Date(date+'T09:50:00+09:00')-Date.now())/60000}
+function render(){
+  $('dt').textContent=fmt(date)+(date===kstToday()?' 오늘':'');
+  let T={d:0,i:0,r:0},miss=[];
+  data.clients.forEach(k=>k.centers.forEach(c=>{if(c.entry){T.d+=c.entry.dosirak;T.i+=c.entry.ilban;T.r+=c.entry.rice_extra}else miss.push(c)}));
+  $('tot').innerHTML='<div>도시락<b>'+T.d+'</b></div><div>일반식<b>'+T.i+'</b></div><div>밥 추가<b>'+T.r+'</b></div>';
+  const m=minsToDeadline();
+  $('alert').innerHTML=miss.length&&m<=10&&m>-240?'<div class="alert"><span>'+(m>0?'마감 '+Math.ceil(m)+'분 전 · ':'마감 지남 · ')+'아직 응답 없는 곳 '+miss.length+'곳 — '+(m>0?'알림을 보내세요':'전화로 확인하세요')+'</span></div>':'';
+  $('clients').innerHTML=data.clients.map(k=>{
+    const ans=k.centers.filter(c=>c.entry).length;
+    return '<section class="cl" data-k="'+k.id+'"><h2>'+esc(k.name)+'</h2><div class="meta">응답 '+ans+'/'+k.centers.length+'곳</div>'+
+    '<div class="acts"><button data-act="remind">미응답 알림 복사</button><button data-act="confirm">확정 목록 복사</button><button data-act="link">주문 링크 복사</button></div>'+
+    k.centers.map(c=>{const e=c.entry;
+      return '<div class="r'+(e?'':' miss')+(e&&e.delivered_at?' done':'')+'" data-c="'+c.id+'"><div class="nm"><b>'+esc(c.name)+'</b><small>'+esc(c.contact?c.contact+' 님':'')+(e?' · '+hm(e.updated_at)+(e.by_store?' 매장 입력':' 접수'):'')+'</small></div>'+chip(e)+
+      (e&&e.memo?'<div class="memo">'+esc(e.memo)+'</div>':'')+
+      (edit===c.id?editor(c):'<div class="bt"><button data-act="edit">'+(e?'수정':'대신 입력')+'</button>'+(e&&e.status==='order'?'<button data-act="out" class="'+(e.delivered_at?'on':'')+'">'+(e.delivered_at?'출발 ✔ '+hm(e.delivered_at):'출발 체크')+'</button>':'')+'</div>')+'</div>'}).join('')+'</section>'}).join('');
+}
+function editor(c){
+  const e=c.entry&&c.entry.status==='order'?c.entry:{dosirak:0,ilban:0,rice_extra:0,memo:c.entry?c.entry.memo:''};
+  const sp=(k,l,v)=>'<div class="st"><label>'+l+'</label><div class="sp"><button data-act="dec" data-f="'+k+'">−</button><input data-f="'+k+'" type="number" inputmode="numeric" min="0" max="300" value="'+Number(v||0)+'" aria-label="'+l+'"><button data-act="inc" data-f="'+k+'">+</button></div></div>';
+  return '<div class="ed">'+sp('dosirak','개인 도시락',e.dosirak)+sp('ilban','일반식사',e.ilban)+sp('rice_extra','밥 추가',e.rice_extra)+'<textarea data-f="memo" rows="2" maxlength="200" placeholder="메모">'+esc(e.memo||'')+'</textarea><div class="eb"><button class="go" data-act="save">저장</button><button data-act="none">없음</button><button data-act="cancel">취소</button></div>'+(c.entry?'<button data-act="clear" style="min-height:40px;border:0;background:none;color:#B3261E;text-decoration:underline;font:inherit;cursor:pointer">응답 지우기 (미응답으로)</button>':'')+'</div>';
+}
+async function load(){
+  try{
+    const d=await rpc('order_board',{p_pin:pin,p_date:date});
+    if(d.error){showLogin(pin?'비밀번호가 맞지 않습니다.':'');return}
+    data=d;$('login').hidden=true;$('app').hidden=false;$('nav').hidden=false;if(edit===null)render();
+  }catch(e){toast('연결이 원활하지 않습니다')}
+}
+function showLogin(m){$('login').hidden=false;$('app').hidden=true;$('nav').hidden=true;$('lmsg').textContent=m||''}
+async function copy(t){
+  try{await navigator.clipboard.writeText(t);$('copybox').style.display='none';toast('복사했습니다. 카톡방에 붙여넣으세요')}
+  catch(e){$('copyta').value=t;$('copybox').style.display='block';$('copyta').focus();$('copyta').select()}
+}
+$('clients').addEventListener('click',async ev=>{
+  const b=ev.target.closest('button[data-act]');if(!b)return;
+  const act=b.dataset.act,sec=b.closest('.cl'),k=data.clients.find(x=>x.id===Number(sec.dataset.k));
+  if(act==='link')return copy(SITE+k.token);
+  if(act==='remind'){
+    const miss=k.centers.filter(c=>!c.entry);
+    if(!miss.length)return toast('모든 센터가 응답했습니다');
+    return copy('[양주고을한식뷔페] '+k.name+' '+fmt(date)+' 점심 주문 안내\n아직 응답이 없는 곳: '+miss.map(c=>c.name+(c.contact?'('+c.contact+' 님)':'')).join(', ')+'\n오전 9시 50분 마감입니다. 주문이 없으시면 "오늘은 없음"을 눌러 주세요.\n주문하기: '+SITE+k.token);
+  }
+  if(act==='confirm'){
+    let T={d:0,i:0,r:0};
+    const lines=k.centers.map(c=>{const e=c.entry;if(!e)return c.name+' — 응답 없음';if(e.status==='none')return c.name+' — 없음';T.d+=e.dosirak;T.i+=e.ilban;T.r+=e.rice_extra;return c.name+' — '+qty(e)+(e.memo?' ('+e.memo+')':'')});
+    return copy('[양주고을한식뷔페] '+k.name+' '+fmt(date)+' 점심 주문 확정\n'+lines.join('\n')+'\n합계: 도시락 '+T.d+' · 일반 '+T.i+(T.r?' · 밥 추가 '+T.r:'')+'\n틀리거나 빠진 곳은 지금 말씀해 주세요!');
+  }
+  const row=b.closest('.r');if(!row)return;
+  const cid=Number(row.dataset.c),c=k.centers.find(x=>x.id===cid);
+  if(act==='edit'){edit=cid;render();return}
+  if(act==='cancel'){edit=null;render();return}
+  if(act==='inc'||act==='dec'){const i=row.querySelector('input[data-f="'+b.dataset.f+'"]');i.value=Math.max(0,Math.min(300,(parseInt(i.value,10)||0)+(act==='inc'?1:-1)));return}
+  if(act==='out'){await rpc('order_mark_delivered',{p_pin:pin,p_center_id:cid,p_date:date,p_on:!c.entry.delivered_at});return load()}
+  if(act==='save'||act==='none'||act==='clear'){
+    const f=n=>{const el=row.querySelector('[data-f="'+n+'"]');return el?el.value:''},n=x=>Math.max(0,Math.min(300,parseInt(f(x),10)||0));
+    if(act==='save'&&n('dosirak')+n('ilban')===0)return toast('수량을 넣거나 "없음"을 누르세요');
+    try{const r=await rpc('order_admin_set',{p_pin:pin,p_center_id:cid,p_date:date,p_status:act==='save'?'order':act,p_dosirak:n('dosirak'),p_ilban:n('ilban'),p_rice:n('rice_extra'),p_memo:f('memo')});
+      if(r.ok){edit=null;toast(c.name+' 저장했습니다');load()}else toast('저장되지 않았습니다')}catch(e){toast('연결이 끊겨 저장되지 않았습니다')}
+  }
+});
+$('go').addEventListener('click',()=>{pin=$('pin').value.trim();try{localStorage.setItem('yj_kitchen_pin',pin)}catch(e){}load()});
+$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+const move=n=>{date=addDay(date,n);edit=null;load()};
+$('prev').addEventListener('click',()=>move(-1));
+$('next').addEventListener('click',()=>move(1));
+$('today').addEventListener('click',()=>{date=defDate();edit=null;load()});
+date=defDate();
+if(pin)load();else showLogin('');
+setInterval(()=>{if(pin&&edit===null&&!document.hidden)load()},30000);
+}
+</script>
+</body>
+</html>
